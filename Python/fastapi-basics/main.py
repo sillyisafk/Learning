@@ -206,6 +206,20 @@ class ProductOut(BaseModel):
     name: str
     price: float
 
-@app.post("/products", response_model=ProductOut)
+# here when we do price = "21"  it takes it as success
+# to do it strict we do -> price: StrictFloat  also we import StrictFlaot from pydantic
+
+@app.post("/products", response_model=ProductOut, status_code=201)
 async def show_prod(prod: ProductIn):
     return prod
+
+# COMMON STATUS CODE TO REMEMBER:
+#   200 [OK]                -> a normal successful GET
+#   201 [Created]           -> a POST that creates something
+#   204 [No Content]        -> success with nothing to send back (often DELETE)
+#   400 [Bad Request]       -> the client sent something wrong
+#   404 [not found]         -> the thing doesn't exist
+#   422 [Validation Error]  -> Pydantic rejected the data(automatic)
+
+# A handy way to remember it: 2xx means success, 4xx means the client made a mistake,
+# and 5xx means the server broke.
