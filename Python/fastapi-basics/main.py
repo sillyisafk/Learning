@@ -79,3 +79,93 @@ from fastapi.responses import HTMLResponse
 @app.get("/page", response_class=HTMLResponse)
 async def page():
     return "<h1>Hello</h1><p>This is a page</p>" # it gives html page
+
+
+# POST -> A post request lets a user send data , like creating a new item
+#         That data travels in the request body, usually as JSON, not in URL
+
+
+from pydantic import BaseModel
+
+class Item(BaseModel):
+    name: str
+    price: float
+    in_stock: bool = True
+
+class User(BaseModel):
+    username: str
+    age: int 
+    email: str | None = None
+
+@app.post("/items")
+async def create_item(item:Item):
+    return {"message": "Item created", "item": item}
+
+@app.post("/items/total")
+async def item_total(item: Item):
+    tax = item.price * 0.18
+    return {"name": item.name, "price": item.price, "price_with_tax": item.price + tax}
+
+@app.post("/items/discount")
+async def disc_item(item: Item):
+    disc = item.price * 0.10
+    return {"name": item.name, "price": item.price, "price_with_dicount": item.price - disc}
+
+
+
+from fastapi import HTTPException
+
+@app.post("/users")
+async def welcome(user: User):
+    if user.age < 13:
+        raise HTTPException(status_code=400, detail="Too young")
+        # return {"error": "Too young"}
+    return {"message": f"Welcome {user.username}"}
+
+
+# COMMON STATUS CODE TO REMEMBER:
+#   200 OK
+#   201 Created ( good for POST)
+#   400 the client sent something wrong
+#   404 not found
+#   422 the data failed validation (Pydantic does this)
+
+
+
+# trying to understand backend T-T ( CLAUDE'S CODE BELOW )
+#########################################################################################
+# from pydantic import BaseModel
+
+# class Task(BaseModel):
+#     title: str
+#     done: bool = False
+
+# tasks = {}        # a dict: id -> task
+# next_id = 1
+
+# @app.post("/tasks")
+# async def create_task(task: Task):
+#     global next_id
+#     tasks[next_id] = task
+#     next_id += 1
+#     return {"id": next_id - 1, "title": task.title, "done": task.done}
+
+# @app.get("/tasks")
+# async def list_tasks():
+#     return tasks
+
+# @app.put("/tasks/{task_id}")
+# async def update_task(task_id: int, task: Task):
+    #  if task_id not in tasks:     
+    #     raise HTTPException(status_code=404, detail="Task not Found")                        
+    #     return {"error": "Task not found"}
+#     tasks[task_id] = task
+#     return {"id": task_id, "title": task.title, "done": task.done}
+
+# @app.delete("/tasks/{task_id}")
+# async def delete_task(task_id: int):
+#     if task_id not in tasks:
+#         return {"error": "Task not found"}
+#     del tasks[task_id]
+#     return {"message": "Deleted"}
+#########################################################################################
