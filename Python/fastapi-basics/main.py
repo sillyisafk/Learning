@@ -169,3 +169,43 @@ async def welcome(user: User):
 #     del tasks[task_id]
 #     return {"message": "Deleted"}
 #########################################################################################
+
+
+
+# A RESPONSE MODEL
+# Response Model: controlling what you send back
+
+class UserIn(BaseModel):
+    username: str
+    passwrod: str
+    email: str | None = None
+
+class UserOut(BaseModel):
+    username: str
+    email: str | None=None
+
+# @app.post("/signup")
+# async def signup(user: UserIn):
+#     return user # this will throw out the password too so we make a new model for that -> UserOut
+    
+@app.post("/signup", response_model=UserOut)  # (B) rule for what goes OUT
+async def signup(user: UserIn):               # (A) rule for what comes IN
+    return user
+
+# How the above code works ?? 
+# signup function returns user(UserIn) but the response_model=UserOut in 
+# decorator helps filter out the info as UserOut and it return the matching thing and
+# extra thing from UserOut
+
+class ProductIn(BaseModel):
+    name: str
+    price: float
+    cost_price: float
+
+class ProductOut(BaseModel):
+    name: str
+    price: float
+
+@app.post("/products", response_model=ProductOut)
+async def show_prod(prod: ProductIn):
+    return prod
