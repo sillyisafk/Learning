@@ -210,6 +210,10 @@ async def show_prod(prod: ProductIn):
 #   422 [Validation Error]  -> Pydantic rejected the data(automatic)
 #   409 [Conflict]          -> the ID is taken
 
+#   Which to use?
+#   Use 204 if the frontend only needs to know it worked. That's the usual REST convention for DELETE.
+#   Use 200 with a message if you want something to show or log.
+
 # A handy way to remember it: 2xx means success, 4xx means the client made a mistake,
 # and 5xx means the server broke.
 
