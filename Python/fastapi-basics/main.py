@@ -92,10 +92,6 @@ class Item(BaseModel):
     price: float
     in_stock: bool = True
 
-class User(BaseModel):
-    username: str
-    age: int 
-    email: str | None = None
 
 @app.post("/items")
 async def create_item(item:Item):
@@ -113,14 +109,6 @@ async def disc_item(item: Item):
 
 
 
-from fastapi import HTTPException
-
-@app.post("/users")
-async def welcome(user: User):
-    if user.age < 13:
-        raise HTTPException(status_code=400, detail="Too young")
-        # return {"error": "Too young"}
-    return {"message": f"Welcome {user.username}"}
 
 
 # COMMON STATUS CODE TO REMEMBER:
@@ -223,3 +211,35 @@ async def show_prod(prod: ProductIn):
 
 # A handy way to remember it: 2xx means success, 4xx means the client made a mistake,
 # and 5xx means the server broke.
+
+
+# HANDLING ERRORS
+
+class User(BaseModel):
+    username: str
+    age: int 
+    email: str | None = None
+
+from fastapi import HTTPException
+
+@app.post("/users")
+async def welcome(user: User):
+    if not user.username.strip():
+        raise HTTPException(status_code=400, detail="no username provided")
+    if user.age < 13:
+        raise HTTPException(status_code=400, detail="Too young")
+        # return {"error": "Too young"}
+    return {"message": f"Welcome {user.username}"}
+
+# here raise stops the function on that line, so the welcome message is never reached
+# "detail" is the message the user sees
+
+
+products = {1: "Keyboard", 2: "Mouse"}
+
+@app.get("/products/{product_id}")
+async def get_product(product_id: int):
+    if product_id not in products:
+        raise HTTPException(status_code=404, detail="Product not found")
+    return {"id": product_id, "name": products[product_id]}
+
