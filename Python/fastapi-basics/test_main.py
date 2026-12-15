@@ -32,10 +32,16 @@ def test_young_user_rejected():
 
 def test_shout():
     response = client.get("/shout/hello")
+    assert response.status_code == 200
     assert response.json()["shout"] == "HELLO"
 
-def test_product():
+def test_product_not_found():
     response = client.get("/products/99")
     assert response.status_code == 404
     # assert response.json()["detail"] == "Product not found"
     assert response.json() == {"detail": "Product not found"}
+
+def test_product_add():
+    response = client.post("/products/5", json={"name": "Asustuf", "price": 9324.23})
+    assert response.status_code == 201
+    assert response.json() == {"name": "Asustuf", "price": 9324.23}
