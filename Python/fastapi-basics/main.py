@@ -208,6 +208,7 @@ async def show_prod(prod: ProductIn):
 #   400 [Bad Request]       -> the client sent something wrong
 #   404 [not found]         -> the thing doesn't exist
 #   422 [Validation Error]  -> Pydantic rejected the data(automatic)
+#   409 [Conflict]          -> the ID is taken
 
 # A handy way to remember it: 2xx means success, 4xx means the client made a mistake,
 # and 5xx means the server broke.
@@ -237,9 +238,54 @@ async def welcome(user: User):
 
 products = {1: "Keyboard", 2: "Mouse"}
 
+# @app.get("/products/{product_id}")
+# async def get_product(product_id: int):
+#     if product_id not in products:
+#         raise HTTPException(status_code=404, detail="Product not found")
+#     return {"id": product_id, "name": products[product_id]}
+
+
+
+# PUT and DELETE
+
+class Product(BaseModel):
+    name: str
+    price: float
+
+# fake storage
+products = {
+    1: {"name": "Keyboard", "price": 49.99},
+    2: {"name": "Mouse", "price": 19.99}
+}
+
 @app.get("/products/{product_id}")
 async def get_product(product_id: int):
     if product_id not in products:
         raise HTTPException(status_code=404, detail="Product not found")
-    return {"id": product_id, "name": products[product_id]}
+    return products[product_id]
+
+@app.post("/products/{product_id}", status_code=201)
+async def create_prod(product_id: int, product:Product):
+    if product_id in products:
+        raise HTTPException(status_code=409, detail="Product already exists")
+    products[product_id] = product.model_dump()
+    # product.model_dump() turns the pydantic object into a plain dict,
+    # so it matches the other entries
+    return products[product_id]
+
+@app.put("/products/{product_id}")
+async def update_product(product_id: int, product: Product):
+    if product_id not in products:
+        raise HTTPException (status_code=404, detail="Product not found")
+    products[product_id] = product.model_dump()
+    return products[product_id]
+
+@app.delete("/products/{product_id}", status_code=204)
+async def delete_product(product_id: int):
+    if product_id not in products:
+        raise HTTPException (status_code=404, detail="Product not found")
+    del products[product_id]
+    return {"product_id": product_id, "message": "Deleted"}
+    
+
 
